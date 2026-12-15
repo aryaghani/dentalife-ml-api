@@ -1,0 +1,48 @@
+services:
+  ml-api:
+    build:
+      context: ./ml-api
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      KLINIK_NAMA: ${KLINIK_NAMA:-Klinik Dentalife}
+      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-8000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+    environment:
+      ML_API_BASE_URL: http://ml-api:8000
+      ML_API_TIMEOUT: ${ML_API_TIMEOUT:-15.0}
+      KLINIK_NAMA: ${KLINIK_NAMA:-Klinik Dentalife}
+      AMBANG_KEYAKINAN_INTENT: ${AMBANG_KEYAKINAN_INTENT:-0.30}
+    ports:
+      - "8001:8001"
+    depends_on:
+      ml-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped

@@ -1,0 +1,31 @@
+{
+  "nama_model": "Logistic Regression - fitur B",
+  "versi_scikit_learn": "1.6.1",
+  "kolom_input": [
+    "pasien_baru",
+    "lead_time_hari",
+    "hari",
+    "jam",
+    "durasi_menit",
+    "id_dokter",
+    "keperluan",
+    "asal_pencatatan"
+  ],
+  "kolom_input_dipakai_model": [
+    "pasien_baru",
+    "lead_time_hari"
+  ],
+  "arti_skor": "perkiraan peluang janji dibatalkan (0-1), hasil data dummy",
+  "ambang_kategori": {
+    "Tinggi": 0.173,
+    "Sedang": 0.0998
+  },
+  "data_latih": "janji_bersih.csv periode final tanpa bentrok_sengaja (920 janji, 116 batal)",
+  "evaluasi_data_uji": {
+    "periode": ">= 2026-11-14",
+    "AUC": 0.686,
+    "PR_AUC": 0.367,
+    "Brier": 0.092
+  },
+  "catatan": "Data dummy. Bukan performa pada data nyata Klinik Dentalife."
+}

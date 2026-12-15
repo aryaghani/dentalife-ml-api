@@ -1,0 +1,26 @@
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing & coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Rahasia/kredensial lokal (jangan pernah di-commit)
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
