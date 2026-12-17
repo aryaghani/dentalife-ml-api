@@ -74,6 +74,14 @@ def test_sukses_tanpa_peringatan(client, monkeypatch):
     monkeypatch.setattr(generator, "_panggil_llm", lambda _: DRAF_BENAR)
     j = client.post("/generate-confirmation", json=DATA).json()
     assert j["sumber"] == "llm" and j["peringatan"] is None and j["kode_peringatan"] is None
+    assert j["pengiriman"] == "manual" and j["pesan_dikirim"] is False
+
+
+def test_prompt_mengarahkan_ke_draf_website_tanpa_pengiriman():
+    from app.gen.prompts import SYSTEM_PROMPT
+
+    assert "ditinjau admin" in SYSTEM_PROMPT
+    assert "Tidak ada integrasi pengiriman" in SYSTEM_PROMPT
 
 
 # ---------- input tidak valid: pesan Indonesia yang jelas ----------

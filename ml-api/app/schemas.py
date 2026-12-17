@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -14,6 +14,16 @@ def _strip(v):
 
 class IntentRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=1000)
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def _bersihkan(cls, v):
+        return _strip(v)
+
+
+class ExtractRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000)
+    message_datetime: Optional[datetime] = None
 
     @field_validator("text", mode="before")
     @classmethod
@@ -73,6 +83,8 @@ class KonfirmasiRequest(BaseModel):
 class KonfirmasiResponse(BaseModel):
     draft: str
     sumber: Literal["llm", "template"]
+    pengiriman: Literal["manual"] = "manual"
+    pesan_dikirim: bool = False
     skor_risiko: Optional[float] = None
     kategori_risiko: Optional[KategoriRisiko] = None
     kode_peringatan: Optional[KodePeringatan] = None

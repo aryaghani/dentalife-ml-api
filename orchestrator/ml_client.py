@@ -107,11 +107,6 @@ def _post(path: str, payload: dict[str, Any]) -> dict[str, Any]:
         return response.json()
 
 
-def predict_intent_remote(text: str) -> dict[str, Any]:
-    """Memanggil POST /predict-intent pada ML API."""
-    return _post("/predict-intent", {"text": text})
-
-
 def predict_cancel_risk(row: dict[str, Any]) -> dict[str, Any]:
     """Memanggil POST /predict-cancel-risk pada ML API."""
     return _post("/predict-cancel-risk", build_cancel_risk_payload(row))

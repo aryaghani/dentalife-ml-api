@@ -1,0 +1,17 @@
+{
+  "backend": "crf",
+  "doctors": ["Nadhifa", "Pradita", "Natasya"],
+  "purpose_map": {
+    "scaling": "Scaling",
+    "pembersihan karang gigi": "Scaling",
+    "tambal gigi": "Tambal gigi",
+    "cabut gigi": "Cabut gigi",
+    "konsultasi": "Konsultasi",
+    "periksa gigi": "Pemeriksaan gigi",
+    "pemeriksaan gigi": "Pemeriksaan gigi",
+    "bleaching": "Bleaching",
+    "behel": "Konsultasi ortodonti",
+    "ortho": "Konsultasi ortodonti",
+    "perawatan saluran akar": "Perawatan saluran akar"
+  }
+}
