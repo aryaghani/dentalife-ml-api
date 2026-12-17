@@ -1,12 +1,26 @@
 from typing import Any
+import os
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ml_client import ML_API_BASE_URL, generate_confirmation, predict_cancel_risk
 
+_cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
 app = FastAPI(title="Dentalife Backend Orchestrator")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 class EvaluasiJanjiRequest(BaseModel):
     id_janji: str | None = None
