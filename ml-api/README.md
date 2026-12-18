@@ -67,7 +67,7 @@ Alamat lokal default: `http://127.0.0.1:8000`. FastAPI juga menyediakan dokument
 | `POST /predict-intent` | Klasifikasi intent pesan. | Request: `{"text":"..."}`. Respons memuat `intent`, `confidence`, `input_bersih`, `model_name`. |
 | `POST /predict-cancel-risk` | Estimasi probabilitas pembatalan. | Wajib: `pasien_baru`, `lead_time_hari` (0–365), `jam_mulai` (`HH:MM`), `hari`, `keperluan`. Respons: `skor` 0–1 dan kategori. Model saat ini hanya memakai sebagian kolom yang diterima; lihat metadata risiko. |
 | `POST /generate-confirmation` | Membuat draf konfirmasi untuk ditampilkan di website. | Wajib: nama pasien, tanggal ISO, jam, nama dokter, keperluan; pasien baru dan lead time opsional. Respons menyertakan `draft`, `sumber` (`llm`/`template`), `pengiriman: "manual"`, `pesan_dikirim: false`, dan info peringatan/risiko. Endpoint ini tidak mengirim pesan. |
-| `POST /api/v1/extract-booking` | Mengekstrak data janji dari teks yang diberikan melalui website. | Request: `text` (1–1000 karakter), `message_datetime` opsional dalam ISO 8601. Respons memuat `intent`, `entities`, `normalisasi`, `missing_fields`, `isi_form_otomatis`, `status`, `peringatan`. |
+| `POST /api/v1/extract-booking` | Mengekstrak data janji dari teks yang diberikan melalui website. | Request: `text` (1–3000 karakter), `message_datetime` opsional dalam ISO 8601. Respons memuat `intent`, `entities`, `normalisasi`, `form`, `missing_fields`, `isi_form_otomatis`, `status`, `peringatan`. Pesan lebih dari 200 karakter diproses per kalimat. |
 
 Contoh panggilan ekstraksi:
 
@@ -116,7 +116,7 @@ Untuk sistem Docker Compose, konfigurasi orkestrasi berada di `../docker-compose
 
 - **Evaluasi model risiko sebelum dipakai operasional.** Metadata menyebut data dummy; skor/kategori belum layak menjadi dasar keputusan klinis atau pembatasan pasien. Latih dan evaluasi ulang dengan data nyata yang dianonimkan, persetujuan yang sesuai, dan validasi bias.
 - **Samakan kontrak klien.** Implementasi `ml-api/app/ml/ml_client.py` dan `orchestrator/ml_client.py` tampak berbeda dalam sanitasi/default/validasi. Pilih satu sumber kontrak atau tambah tes kontrak bersama.
-- **Tambahkan pengujian extractor.** Uji parsing multi-tanggal untuk ubah jadwal, semua variasi tanggal/jam, dokter, intent bukan booking, malformed `message_datetime`, dan batas teks. Saat ini endpoint dites untuk kasus dasar.
+- **Perluas pengujian extractor.** Tes kini mencakup tanggal numerik tanpa waktu pesan, pesan panjang per kalimat, form response, dan batas 3.000 karakter. Tambahkan kasus multi-tanggal perubahan jadwal serta variasi dokter/intent sebelum rilis operasional.
 - **Perjelas tanggal absolut.** Parser menerima bulan/tanggal sederhana tetapi frontend perlu menyampaikan bahwa tanggal hasil normalisasi dapat memiliki peringatan dan wajib dikonfirmasi.
 - **Kunci kompatibilitas artefak.** Dokumentasikan versi Python/scikit-learn/library pelatihan untuk tiap joblib dan tambahkan pemeriksaan startup yang memberi pesan jelas bila artefak gagal dimuat.
 - **Pertahankan batas integrasi manual.** Jangan menambahkan webhook, WhatsApp Business API, tombol auto-send, atau status pengiriman kecuali kebutuhan produk berubah dan ada persetujuan eksplisit.

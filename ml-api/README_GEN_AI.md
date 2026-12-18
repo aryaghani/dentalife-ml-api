@@ -21,7 +21,9 @@ ML API menyediakan `POST /api/v1/extract-booking` dengan body berisi `text` dan
 `message_datetime` opsional (ISO 8601). Tanggal relatif seperti “besok” hanya
 dikonversi jika waktu pesan diberikan. Backend CRF memerlukan `sklearn-crfsuite`,
 yang sudah dicantumkan di `requirements.txt`; konfigurasi model ada di
-`models/config.json`.
+`models/config.json`. Endpoint menerima 1–3.000 karakter; pesan lebih dari 200
+karakter diproses per kalimat. Respons tetap menyediakan `entities` dan
+`normalisasi` untuk kompatibilitas klien, serta `form` berisi nilai siap isi.
 
 ## Konfigurasi
 

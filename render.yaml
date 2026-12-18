@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: dentalife-ml-api
+    runtime: docker
+    rootDir: ml-api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: KLINIK_NAMA
+        value: Klinik Dentalife
+      - key: LLM_TIMEOUT_MS
+        value: 8000
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+
+  - type: web
+    name: dentalife-orchestrator
+    runtime: docker
+    rootDir: orchestrator
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: ML_API_BASE_URL
+        fromService:
+          name: dentalife-ml-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ML_API_TIMEOUT
+        value: 15.0
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173

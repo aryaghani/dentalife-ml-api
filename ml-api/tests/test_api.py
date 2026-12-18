@@ -28,7 +28,64 @@ def test_extract_booking_mengembalikan_entitas_ternormalisasi():
     assert body["entities"]["keperluan"] == "scaling"
     assert body["normalisasi"]["tanggal_iso"] == "2026-12-18"
     assert body["normalisasi"]["jam_24"] == "10:00"
+    assert body["form"]["tanggal"] == "2026-12-18"
+    assert body["form"]["jam"] == "10:00"
     assert body["missing_fields"] == []
+
+
+def test_extract_booking_tanggal_eksplisit_tanpa_waktu_pesan():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/extract-booking",
+            json={"text": "Nama saya Sinta, mau scaling tanggal 22/12/2026 pukul 14.30"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["normalisasi"]["tanggal_iso"] == "2026-12-22"
+    assert body["normalisasi"]["jam_24"] == "14:30"
+    assert body["form"]["keperluan"] == "Scaling"
+
+
+def test_extract_booking_memproses_pesan_panjang_per_kalimat():
+    text = "Nama saya Budi Santoso. Saya mau scaling besok pukul 10 pagi. " + "Terima kasih. " * 20
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/extract-booking",
+            json={"text": text, "message_datetime": "2026-12-17T09:00:00+07:00"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["entities"]["nama_pasien"] == "Budi Santoso"
+    assert body["normalisasi"]["tanggal_iso"] == "2026-12-18"
+    assert body["normalisasi"]["jam_24"] == "10:00"
+
+
+def test_extract_booking_batas_3000_karakter():
+    with TestClient(app) as client:
+        accepted = client.post("/api/v1/extract-booking", json={"text": "a" * 3000})
+        rejected = client.post("/api/v1/extract-booking", json={"text": "a" * 3001})
+
+    assert accepted.status_code == 200
+    assert rejected.status_code == 422
+
+
+def test_extract_booking_field_ambigu_tetap_missing():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/extract-booking",
+            json={
+                "text": "Nama saya Dewi, mau scaling besok jam 2",
+                "message_datetime": "2026-12-17T09:00:00+07:00",
+            },
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["normalisasi"]["jam_24"] is None
+    assert "jam" in body["missing_fields"]
+    assert any("ambigu" in warning for warning in body["peringatan"])
 
 
 def test_extract_booking_menolak_pesan_kosong():
